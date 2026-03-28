@@ -10,12 +10,21 @@ router.post(
   requireRole('vendor'),
   vendorController.createVendor
 );
+
 router.get(
   '/me',
   authenticate,
   requireRole('vendor'),
   vendorController.getMyListings
 );
+
+router.delete(
+  '/:id',
+  authenticate,
+  requireRole('vendor'),
+  vendorController.deleteVendor
+);
+
 router.get('/', vendorController.getVendors);
 router.get('/:id', vendorController.getVendorById);
 

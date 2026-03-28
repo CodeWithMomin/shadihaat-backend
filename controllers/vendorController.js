@@ -33,13 +33,22 @@ const getVendorById = async (req, res) => {
 
 const createVendor = async (req, res) => {
   try {
-    const { name, category, price, location, rating, images, description } =
+    const { name, category, price, location, rating, images, description, packages } =
       req.body;
     if (!name || !category || price == null || !location) {
       return res.status(400).json({
         message: 'name, category, price, and location are required',
       });
     }
+
+    // Ensure packages is an array of objects with proper structure
+    const vendorPackages = Array.isArray(packages) 
+      ? packages.map(pkg => ({
+          name: pkg.name || '',
+          price: pkg.price || 0,
+          details: pkg.details || ''
+        }))
+      : [];
 
     const vendor = await Vendor.create({
       owner: req.user._id,
@@ -50,6 +59,7 @@ const createVendor = async (req, res) => {
       rating: rating ?? 0,
       images: Array.isArray(images) ? images : [],
       description: description ?? '',
+      packages: vendorPackages,
     });
 
     res.status(201).json({
@@ -64,8 +74,32 @@ const createVendor = async (req, res) => {
 const getMyListings = async (req, res) => {
   try {
     const listings = await Vendor.find({ owner: req.user._id });
-    res.json({ listings });
+    res.json(listings);
   } catch (err) {
+    res.status(500).json({ message: err.message || 'Server error' });
+  }
+};
+
+const deleteVendor = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const vendor = await Vendor.findById(id);
+
+    if (!vendor) {
+      return res.status(404).json({ message: 'Vendor not found' });
+    }
+
+    if (vendor.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to delete this vendor' });
+    }
+
+    await Vendor.findByIdAndDelete(id);
+
+    res.json({ message: 'Vendor deleted successfully' });
+  } catch (err) {
+    if (err.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid vendor ID' });
+    }
     res.status(500).json({ message: err.message || 'Server error' });
   }
 };
@@ -75,4 +109,5 @@ module.exports = {
   getVendorById,
   createVendor,
   getMyListings,
+  deleteVendor,
 };

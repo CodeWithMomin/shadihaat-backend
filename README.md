@@ -1,3 +1,6 @@
+# Frontend repository link:
+https://github.com/Toufeeqmir/Frontend
+
 # Shaadihaat Backend
 
 AI-powered wedding vendor booking platform backend API built with Node.js, Express, and MongoDB.
@@ -13,13 +16,9 @@ The backend provides RESTful APIs for:
 ## Tech Stack
 
 - **Runtime**: Node.js
-- **Framework**: Express 5.2.1
-- **Database**: MongoDB with Mongoose 9.3.3
-- **Authentication**: JWT (JSON Web Tokens)
-- **Utilities**: 
-  - bcryptjs - Password hashing
-  - CORS - Cross-origin resource sharing
-  - dotenv - Environment variables
+- **Framework**: Express 
+- **Database**: MongoDB 
+- **Authentication**: JWT 
 
 ## Project Structure
 
@@ -71,7 +70,7 @@ backend/
    ```
 
 3. **Setup environment variables**
-   - Copy `.env.example` to `.env` (if it exists) or create `.env`
+   - Copy `.env.example` to `.env`
    - Add the following variables:
      ```env
      PORT=5000
@@ -92,14 +91,6 @@ npm start
 ```
 
 The server will start on `http://localhost:5000`
-
-### Environment Variables Required
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `PORT` | Server port | `5000` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27017/shaadihaat` |
-| `JWT_SECRET` | Secret key for JWT signing | `your_secret_key` |
 
 ## API Endpoints
 
@@ -123,72 +114,6 @@ The server will start on `http://localhost:5000`
 
 ### AI Smart Match (`/api/ai`)
 - `POST /smart-match` - Get AI vendor recommendations based on budget
-
-## Database Schema
-
-### User
-- Email (unique)
-- Password (hashed)
-- Name
-- Role (customer/vendor)
-- Phone
-
-### Vendor
-- Name
-- Category
-- Description
-- Price
-- Rating
-- Location
-- Images (array of URLs)
-- Owner (reference to User)
-- Packages
-
-### Booking
-- Vendor
-- Customer
-- Date
-- Location
-- Status
-- Amount
-
-## Authentication Flow
-
-1. User registers with email/password (role: customer or vendor)
-2. Password is hashed using bcryptjs
-3. Login returns JWT token valid for 7 days
-4. Token is included in Authorization header for protected routes
-5. `auth.js` middleware verifies token on each request
-
-## Development Tips
-
-- All API responses follow standard format with status codes
-- Error messages are descriptive and include error codes
-- Database is automatically initialized on first seed
-- CORS is enabled for frontend communication on port 5173
-
-## Database Connection
-
-The backend requires MongoDB:
-
-**Local MongoDB**:
-```env
-MONGODB_URI=mongodb://localhost:27017/shaadihaat
-```
-
-**MongoDB Atlas** (Cloud):
-```env
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/shaadihaat
-```
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| Server won't start | Check PORT is not in use, MONGODB_URI is valid |
-| MongoDB connection error | Verify MongoDB is running and connection string is correct |
-| JWT_SECRET error | Ensure JWT_SECRET is set in .env file |
-| CORS errors | Frontend should be on `http://localhost:5173` |
 
 ## License
 

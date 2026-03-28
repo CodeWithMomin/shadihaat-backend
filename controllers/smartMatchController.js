@@ -1,16 +1,40 @@
 const { Vendor } = require('../models');
 
 function computeScore(vendor, budget, location) {
-  let score = 0;
-  if (vendor.price != null && vendor.price <= budget) {
-    score += 40;
+  let score = 50; // Base score
+  
+  // Price matching (0-30 points)
+  if (vendor.price != null) {
+    if (vendor.price <= budget * 0.7) {
+      score += 30; // Great deal
+    } else if (vendor.price <= budget) {
+      score += 20; // Within budget
+    } else if (vendor.price <= budget * 1.2) {
+      score += 10; // Slightly over budget
+    }
   }
-  if (vendor.location === location) {
-    score += 30;
+  
+  // Location matching (0-20 points)
+  if (vendor.location) {
+    if (vendor.location.toLowerCase() === location.toLowerCase()) {
+      score += 20;
+    } else if (vendor.location.toLowerCase().includes(location.toLowerCase()) || 
+               location.toLowerCase().includes(vendor.location.toLowerCase())) {
+      score += 10; // Partial match
+    }
   }
+  
+  // Rating bonus (0-20 points)
   const rating = vendor.rating ?? 0;
-  score += rating * 4;
-  return score;
+  if (rating >= 4.5) {
+    score += 20;
+  } else if (rating >= 4.0) {
+    score += 15;
+  } else if (rating >= 3.5) {
+    score += 10;
+  }
+  
+  return Math.min(100, score); // Cap at 100
 }
 
 const smartMatch = async (req, res) => {
@@ -28,15 +52,31 @@ const smartMatch = async (req, res) => {
       });
     }
 
-    const vendors = await Vendor.find({ category }).lean();
+    // Fetch vendors with owner information
+    const vendors = await Vendor.find({ category })
+      .populate('owner', '_id')
+      .lean();
 
+    // Score and sort vendors
     const matches = vendors
-      .map((vendor) => ({
-        ...vendor,
-        score: computeScore(vendor, budget, location),
-      }))
+      .map((vendor) => {
+        const score = computeScore(vendor, budget, location);
+        return {
+          _id: vendor._id,
+          name: vendor.name,
+          category: vendor.category,
+          price: vendor.price,
+          rating: vendor.rating || 0,
+          location: vendor.location,
+          images: vendor.images || [],
+          description: vendor.description || '',
+          packages: vendor.packages || [],
+          owner: vendor.owner?._id || vendor.owner,
+          score: Math.round(score),
+        };
+      })
       .sort((a, b) => b.score - a.score)
-      .slice(0, 5);
+      .slice(0, 10); // Show top 10 matches
 
     res.json({ matches });
   } catch (err) {

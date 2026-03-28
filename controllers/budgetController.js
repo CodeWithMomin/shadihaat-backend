@@ -9,11 +9,13 @@ const planBudget = async (req, res) => {
 
     res.json({
       budget,
-      venue: budget * 0.4,
-      catering: budget * 0.3,
-      photography: budget * 0.15,
-      makeup: budget * 0.1,
-      misc: budget * 0.05,
+      breakdown: [
+        { label: 'Venue', value: Math.round(budget * 0.4), percent: 40 },
+        { label: 'Catering', value: Math.round(budget * 0.3), percent: 30 },
+        { label: 'Photography', value: Math.round(budget * 0.15), percent: 15 },
+        { label: 'Makeup', value: Math.round(budget * 0.1), percent: 10 },
+        { label: 'Misc', value: Math.round(budget * 0.05), percent: 5 },
+      ],
     });
   } catch (err) {
     res.status(500).json({ message: err.message || 'Server error' });

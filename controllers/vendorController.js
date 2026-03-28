@@ -6,6 +6,9 @@ const getVendors = async (req, res) => {
     if (req.query.category) {
       filter.category = req.query.category;
     }
+    if (req.query.location) {
+      filter.location = { $regex: req.query.location, $options: 'i' };
+    }
     const vendors = await Vendor.find(filter);
     res.json(vendors);
   } catch (err) {

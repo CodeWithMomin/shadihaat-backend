@@ -10,6 +10,7 @@ const createBooking = async (req, res) => {
     }
 
     const booking = await Booking.create({
+      customerId: req.user._id,
       vendorId,
       date,
       package: packageName,

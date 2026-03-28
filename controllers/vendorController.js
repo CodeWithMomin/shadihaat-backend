@@ -28,7 +28,48 @@ const getVendorById = async (req, res) => {
   }
 };
 
+const createVendor = async (req, res) => {
+  try {
+    const { name, category, price, location, rating, images, description } =
+      req.body;
+    if (!name || !category || price == null || !location) {
+      return res.status(400).json({
+        message: 'name, category, price, and location are required',
+      });
+    }
+
+    const vendor = await Vendor.create({
+      owner: req.user._id,
+      name,
+      category,
+      price,
+      location,
+      rating: rating ?? 0,
+      images: Array.isArray(images) ? images : [],
+      description: description ?? '',
+    });
+
+    res.status(201).json({
+      message: 'Listing created successfully',
+      vendor,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message || 'Server error' });
+  }
+};
+
+const getMyListings = async (req, res) => {
+  try {
+    const listings = await Vendor.find({ owner: req.user._id });
+    res.json({ listings });
+  } catch (err) {
+    res.status(500).json({ message: err.message || 'Server error' });
+  }
+};
+
 module.exports = {
   getVendors,
   getVendorById,
+  createVendor,
+  getMyListings,
 };

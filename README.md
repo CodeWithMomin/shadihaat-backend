@@ -1,3 +1,6 @@
+# Frontend repository link:
+https://github.com/Toufeeqmir/Frontend
+
 # Shaadihaat Backend
 
 AI-powered wedding vendor booking platform backend API built with Node.js, Express, and MongoDB.
